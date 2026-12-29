@@ -65,6 +65,13 @@ from .sweep import (
     log_spaced,
     r_space_grid,
 )
+from .html_report import equity_from_returns, render_html_report, write_html_report
+from .optimizer import OptimisationAudit, parameter_sensitivity, walk_forward_optimise
+from .plugins import Finding, list_checks, register_check, run_checks
+from .risk import (block_bootstrap_risk, conditional_var, drawdown_duration,
+                   kelly_fraction, kelly_from_pnls, value_at_risk)
+from .timeframe import aggregate_returns, multi_horizon, regime_split, variance_ratio
+from .validation import SeriesQuality, autocorrelation, runs_test_z, validate_series
 from .walkforward import (
     DecaySummary,
     Split,
@@ -75,7 +82,7 @@ from .walkforward import (
     summarise_decay,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AuditConfig", "AuditReport", "ConfigError", "CouplingParams",
@@ -96,4 +103,11 @@ __all__ = [
     "simulate_random_walk", "summarise_decay", "synthetic_returns",
     "synthetic_trades", "take_profit_distance", "win_rate_edge",
     "write_report", "__version__",
+    "validate_series", "SeriesQuality", "autocorrelation", "runs_test_z",
+    "aggregate_returns", "multi_horizon", "variance_ratio", "regime_split",
+    "walk_forward_optimise", "parameter_sensitivity", "OptimisationAudit",
+    "block_bootstrap_risk", "value_at_risk", "conditional_var",
+    "kelly_fraction", "kelly_from_pnls", "drawdown_duration",
+    "Finding", "register_check", "list_checks", "run_checks",
+    "render_html_report", "write_html_report", "equity_from_returns",
 ]

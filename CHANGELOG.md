@@ -6,11 +6,23 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- `validation`: series-quality scoring (concentration, autocorrelation, runs test, outliers).
+- `timeframe`: multi-horizon aggregation, variance ratio, volatility-regime split.
+- `optimizer`: walk-forward optimisation audit, parameter stability and sensitivity/cliff checks.
+- `risk`: block-bootstrap Monte Carlo, VaR/CVaR, Kelly fraction, drawdown duration.
+- `plugins`: audit-check plugin registry with six built-in checks.
+- `html_report`: self-contained HTML report with inline SVG charts and findings table.
+- `docs/advanced.md`, `examples/advanced_demo.py`, 18 new tests (79 total).
+
+
 ### Planned
 
 - Combinatorial purged cross-validation (CPCV) and Probability of
   Backtest Overfitting (PBO).
-- HTML report rendering.
 
 ## [0.1.0] - 2026-12-29
 

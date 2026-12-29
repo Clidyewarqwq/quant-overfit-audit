@@ -47,6 +47,40 @@ an edge, it is arithmetic. This toolkit makes those traps measurable.
 - **Zero dependencies**: standard library only; runs anywhere Python
   ≥ 3.10 runs.
 
+
+## Advanced features (0.2.0)
+
+- **Data validation** (`validation`) — series-quality score: zeros,
+  duplicates, outliers, lag-1 autocorrelation, top-trade concentration,
+  losing streaks, runs test.
+- **Multi-horizon / timeframe** (`timeframe`) — return aggregation,
+  Lo-MacKinlay variance ratio, high/low-volatility regime split: does
+  the edge survive at other horizons, or was it autocorrelation?
+- **Walk-forward optimisation audit** (`optimizer`) — re-fit parameters
+  inside each train window via your own `evaluate(params, segment)`
+  callback and judge them untouched out-of-sample; retention, OOS
+  Sharpe, parameter stability and sensitivity/cliff detection.
+- **Monte Carlo risk** (`risk`) — moving-block bootstrap (equity and
+  drawdown percentiles, ruin odds), historical VaR/CVaR, Kelly fraction,
+  drawdown duration.
+- **Plugin audit checks** (`plugins`) — register custom red-flag checks;
+  built-ins cover sample size, concentration, distribution,
+  autocorrelation, data quality and half-split decay.
+- **HTML report** (`html_report`) — self-contained page with inline SVG
+  equity/drawdown charts and a plugin-findings table.
+
+```python
+from quant_overfit_audit import (synthetic_returns, validate_series,
+    multi_horizon, block_bootstrap_risk, run_checks)
+returns = synthetic_returns(500, seed=42)
+print(validate_series(returns).to_dict())
+print([h.to_dict() for h in multi_horizon(returns, (1, 2, 4, 8))])
+print(block_bootstrap_risk(returns, n_simulations=500).to_dict())
+```
+
+Full tour: `docs/advanced.md` and `examples/advanced_demo.py`.
+
+
 ## Install
 
 From a checkout of this repository:
