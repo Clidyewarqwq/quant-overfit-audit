@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-overfit-audit"
+version = "0.1.0"
+description = "Audit quantitative backtests for overfitting: Deflated Sharpe, parameter coupling (distance ratio r), Monte Carlo null models, walk-forward decay."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "quant-overfit-audit contributors" }]
+keywords = ["backtesting", "overfitting", "sharpe", "deflated-sharpe", "walk-forward", "monte-carlo", "quantitative-finance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+quant-overfit-audit = "quant_overfit_audit.cli:main"
+
+[project.urls]
+Documentation = "docs/methodology.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
