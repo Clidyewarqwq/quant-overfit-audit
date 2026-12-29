@@ -52,3 +52,48 @@ pre{{overflow:auto;background:#fff;padding:1rem}} .fail{{color:#dc2626;font-weig
 
 def write_html_report(path: str | Path, report: Any, returns: Sequence[float] | None = None, **kw) -> Path:
     p = Path(path); p.write_text(render_html_report(report, returns, **kw), encoding="utf-8"); return p
+
+# --- 0.3.0: composite audit HTML with CSCV/PBO + stability heatmap ---
+
+def _cscv_section(cscv: Any) -> str:
+    d = cscv.to_dict() if hasattr(cscv, "to_dict") else dict(cscv)
+    pbo = float(d.get("pbo", 0.0)); verdict = str(d.get("verdict", "info"))
+    width = max(0.0, min(100.0, pbo * 100))
+    color = {"fail": "#dc2626", "warn": "#d97706", "info": "#059669"}.get(verdict, "#666")
+    rows = "".join(f"<tr><td>{html.escape(str(k))}</td><td>{html.escape(str(v))}</td></tr>"
+                   for k, v in d.items() if k != "logits")
+    return (f"<h2>CSCV / Probability of Backtest Overfitting</h2>"
+            f'<p>PBO <strong class="{html.escape(verdict)}">{pbo:.1%}</strong> '
+            f"({html.escape(verdict)}): share of symmetric splits where the "
+            f"in-sample winner ranked below median out-of-sample.</p>"
+            f'<div style="background:#e5e7eb;height:18px;max-width:640px">'
+            f'<div style="background:{color};height:18px;width:{width:.1f}%"></div></div>'
+            f"<table>{rows}</table>")
+
+
+def render_audit_html(report: Any, returns: Sequence[float] | None = None, *,
+                      title: str = "Overfitting Audit Report",
+                      findings: Sequence[Any] | None = None,
+                      cscv: Any = None, heatmap: Any = None) -> str:
+    """Full composite report: headline + equity/DD + findings + PBO + heatmap."""
+    page = render_html_report(report, returns, title=title, findings=findings)
+    extra = ""
+    if cscv is not None:
+        extra += _cscv_section(cscv)
+    if heatmap is not None:
+        extra += ("<h2>Parameter stability heatmap</h2>"
+                  + (heatmap.to_html() if hasattr(heatmap, "to_html")
+                     else f"<pre>{html.escape(str(heatmap))}</pre>")
+                  + "<p>Outlined cell = optimum. A lone green spike among red "
+                    "neighbours is an overfit signature; a broad plateau is not proof "
+                    "of edge, only absence of that signature.</p>")
+    if extra:
+        page = page.replace("</body>", extra + "</body>")
+    return page
+
+
+def write_audit_html(path: str | Path, report: Any,
+                     returns: Sequence[float] | None = None, **kw) -> Path:
+    p = Path(path)
+    p.write_text(render_audit_html(report, returns, **kw), encoding="utf-8")
+    return p

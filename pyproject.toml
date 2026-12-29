@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quant-overfit-audit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Audit quantitative backtests for overfitting: Deflated Sharpe, parameter coupling (distance ratio r), Monte Carlo null models, walk-forward decay."
 readme = "README.md"
 requires-python = ">=3.10"

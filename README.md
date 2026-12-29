@@ -81,6 +81,50 @@ print(block_bootstrap_risk(returns, n_simulations=500).to_dict())
 Full tour: `docs/advanced.md` and `examples/advanced_demo.py`.
 
 
+## Architecture & composite features (0.3.0)
+
+Layered packages (dsh-Go style; dependencies point one way, facts travel
+as typed events) -- full map in [`docs/architecture.md`](docs/architecture.md),
+agent rules in [`AGENTS.md`](AGENTS.md):
+
+```
+reporting/  report + composite HTML    checks/   plugin audit checks
+analysis/   CSCV/PBO, heatmap, stats   core/     config, EventBus
+```
+
+- **CSCV / PBO** (`analysis.cscv`) — Bailey et al.'s Probability of
+  Backtest Overfitting over the *full* configuration matrix: symmetric
+  block splits, in-sample winner's out-of-sample rank, degradation slope,
+  winner counts. `cscv_from_grid` builds the matrix from a parameter grid.
+  Omitting losing trials invalidates PBO -- that is the point.
+- **Parameter-stability heatmap** (`analysis.heatmap`) — 2-D grid as data:
+  matrix + normalised matrix, plateau fraction, neighbour stability
+  (~1 plateau, <<1 spike), cliff cells; JSON/CSV/ASCII/HTML renderings
+  with the optimum outlined.
+- **Composite HTML report** — `render_audit_html(..., cscv=..., heatmap=...)`:
+  headline metrics, equity/drawdown SVG, plugin findings, PBO gauge and
+  stability heatmap in one self-contained file.
+- **Event stream & loadable checks** — `EventBus` with JSONL replay
+  (`events_from_findings`, `event_from_cscv`, `event_from_heatmap`),
+  `load_check("module:attr")`, `check_manifests`.
+
+```python
+import random
+from quant_overfit_audit import (cscv_pbo, parameter_stability_heatmap,
+                                 render_audit_html, build_audit_report)
+rng = random.Random(42)
+matrix = [[rng.gauss(0.003 if j == 0 else 0.0, 0.01) for _ in range(320)]
+          for j in range(16)]            # 1 weak edge + 15 noise configs
+print(cscv_pbo(matrix, n_blocks=16).to_dict()["pbo"])
+hm = parameter_stability_heatmap("fast", [2, 3, 5, 8, 13], "slow",
+    [10, 20, 30, 50], lambda p: 1 - abs(p["fast"] - 5) * .04 - abs(p["slow"] - 20) * .004)
+print(hm.to_ascii(), hm.neighbour_stability())
+```
+
+Tour: `examples/composite_demo.py`. Pre-0.3 flat imports keep working.
+A low PBO and a broad plateau do not prove an edge; they only fail to
+refute one.
+
 ## Install
 
 From a checkout of this repository:

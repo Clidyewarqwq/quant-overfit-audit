@@ -72,6 +72,13 @@ from .risk import (block_bootstrap_risk, conditional_var, drawdown_duration,
                    kelly_fraction, kelly_from_pnls, value_at_risk)
 from .timeframe import aggregate_returns, multi_horizon, regime_split, variance_ratio
 from .validation import SeriesQuality, autocorrelation, runs_test_z, validate_series
+from .analysis.cscv import CSCVResult, cscv_from_grid, cscv_pbo
+from .analysis.heatmap import (HeatmapData, heatmap_from_matrix,
+                               parameter_stability_heatmap)
+from .core.events import (Event, EventBus, check_stream, event_from_cscv,
+                          event_from_heatmap, events_from_findings)
+from .html_report import render_audit_html, write_audit_html
+from .plugins import check_manifests, load_check, validate_check
 from .walkforward import (
     DecaySummary,
     Split,
@@ -82,7 +89,7 @@ from .walkforward import (
     summarise_decay,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AuditConfig", "AuditReport", "ConfigError", "CouplingParams",
@@ -110,4 +117,9 @@ __all__ = [
     "kelly_fraction", "kelly_from_pnls", "drawdown_duration",
     "Finding", "register_check", "list_checks", "run_checks",
     "render_html_report", "write_html_report", "equity_from_returns",
+    "CSCVResult", "cscv_pbo", "cscv_from_grid", "HeatmapData",
+    "parameter_stability_heatmap", "heatmap_from_matrix",
+    "Event", "EventBus", "check_stream", "events_from_findings",
+    "event_from_cscv", "event_from_heatmap", "render_audit_html",
+    "write_audit_html", "load_check", "validate_check", "check_manifests",
 ]

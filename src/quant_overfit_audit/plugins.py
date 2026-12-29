@@ -87,3 +87,34 @@ class HalfSplitCheck:
 for _c in (SampleSizeCheck(), ConcentrationCheck(), DistributionCheck(),
            AutocorrelationCheck(), DataQualityCheck(), HalfSplitCheck()):
     register_check(_c)
+
+# --- 0.3.0: dynamic check loading + manifests ---
+
+def validate_check(check) -> dict:
+    name = getattr(check, "name", None)
+    if not isinstance(name, str) or not name.strip():
+        raise ParameterError("check needs a non-empty string name")
+    if not callable(getattr(check, "run", None)):
+        raise ParameterError(f"check {name!r} needs run(returns)")
+    return {"name": name, "type": type(check).__name__,
+            "module": type(check).__module__,
+            "version": str(getattr(check, "version", "0")),
+            "description": str(getattr(check, "description", ""))}
+
+def load_check(spec: str, *, replace: bool = False):
+    """Load ``module:attr`` (instance/class/factory) and register it.
+    Loading code is executing code -- only load specs you trust."""
+    import importlib
+    if ":" not in spec:
+        raise ParameterError("spec must be 'module:attr'")
+    mod_name, attr = spec.split(":", 1)
+    try:
+        obj = getattr(importlib.import_module(mod_name), attr)
+    except (ImportError, AttributeError) as exc:
+        raise ParameterError(f"cannot load check {spec!r}: {exc}") from exc
+    check = obj() if isinstance(obj, type) else obj
+    validate_check(check)
+    return register_check(check, replace=replace)
+
+def check_manifests() -> list[dict]:
+    return [validate_check(_REGISTRY[n]) for n in list_checks()]

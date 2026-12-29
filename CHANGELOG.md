@@ -6,6 +6,17 @@ and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
+### Added
+
+- Layered packages `core`/`analysis`/`checks`/`reporting` + `docs/architecture.md` + `AGENTS.md`.
+- `analysis.cscv`: CSCV / Probability of Backtest Overfitting (PBO), degradation slope, grid builder.
+- `analysis.heatmap`: parameter-stability heatmap data, plateau/neighbour/cliff diagnostics, CSV/ASCII/HTML.
+- Composite HTML report with PBO gauge + heatmap; event stream; check loader/manifests.
+- `examples/composite_demo.py`; expanded test suite (95 total).
+
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
